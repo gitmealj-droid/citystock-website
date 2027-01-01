@@ -58,7 +58,7 @@ footer{background:var(--navy);color:#fff;padding:35px 0;margin-top:50px}.foot{di
 </div>
 <section class="stock-section" id="inventory"><div class="wrap">
 <div class="section-head"><div><h2>Available in Your Area</h2><p id="locationLabel">Select a city and area to browse local stock.</p></div></div>
-<div class="nearby-tools"><button type="button" class="btn blue" onclick="useMyLocation()">📍 Use My Live Location</button><span class="nearby-status" id="nearbyStatus">Enable location to see distance to shops.</span><button type="button" class="btn light" id="clearLocationBtn" onclick="clearMyLocation()" style="display:none">Clear location</button></div><div id="shopCards" aria-label="Shops in selected area"></div>
+<div class="nearby-tools"><button type="button" class="btn blue" onclick="useMyLocation()">📍 Use My Live Location</button><span class="nearby-status" id="nearbyStatus">We’ll ask permission to find nearby shops. You can change City and Area anytime.</span><button type="button" class="btn light" id="clearLocationBtn" onclick="clearMyLocation()" style="display:none">Clear location</button></div><div id="shopCards" aria-label="Shops in selected area"></div>
 <div class="toolbar"><input class="search" id="search" placeholder="Search shirts, jeans, kurtis..." oninput="renderProducts()"><select id="shopFilter" class="search" style="max-width:260px;flex:0 1 260px" onchange="renderProducts()"><option value="All">All shops in this area</option></select><div class="chips" id="filters"><button class="chip active" onclick="setCategory('All')">All</button><button class="chip" onclick="setCategory('Men')">Men</button><button class="chip" onclick="setCategory('Women')">Women</button><button class="chip" onclick="setCategory('Kids')">Kids</button></div></div>
 <div class="products" id="products"></div>
 </div></section>
@@ -116,6 +116,8 @@ async function init(){
     fillSelect("shopCity",cities);fillAreas("shopCity","shopArea");
     await loadCustomerShops();
     await loadProducts();
+    // Ask for customer location before city/area selection; if allowed, open the nearest shop area.
+    useMyLocation();
     db.auth.onAuthStateChange(async(_event,session)=>{if(session)await verifyAdmin();});
   }catch(e){console.error(e);$("products").innerHTML=`<div class="empty">Database connection failed: ${escapeHtml(e.message)}. Please check Supabase API access and public SELECT policies.</div>`;}
 }
@@ -142,7 +144,19 @@ async function useMyLocation(){
    userCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
    $("clearLocationBtn").style.display="inline-block";
    const accuracy=Math.round(pos.coords.accuracy||0);
-   status.textContent=`Location found (about ${accuracy} m accuracy). Showing shops nearest first.`;
+   status.textContent=`Location found (about ${accuracy} m accuracy). Finding the nearest active shop area…`;
+   const nearest=customerShops.filter(sh=>sh.latitude!=null&&sh.longitude!=null&&sh.areas?.city_id&&sh.area_id)
+     .map(sh=>({...sh,distance:distanceKm(userCoords,{lat:Number(sh.latitude),lng:Number(sh.longitude)})}))
+     .sort((a,b)=>a.distance-b.distance)[0];
+   if(nearest){
+     const citySelect=$("city"),areaSelect=$("area");
+     citySelect.value=nearest.areas.city_id;
+     fillAreas("city","area");
+     areaSelect.value=nearest.area_id;
+     status.textContent=`Location found (about ${accuracy} m accuracy). Showing the nearest shop area: ${nearest.areas?.cities?.name||""} · ${nearest.areas?.name||""}. You can still change City and Area.`;
+   }else{
+     status.textContent=`Location found (about ${accuracy} m accuracy). No active shop with saved coordinates was found; choose City and Area to browse.`;
+   }
    renderProducts();
  };
  const reportError=err=>{
