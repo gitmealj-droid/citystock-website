@@ -203,6 +203,14 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <div class="feature"><div class="ficon">✓</div><b>Wide Selection</b><small>Men's, Women's & Kids</small></div>
 </section>
 
+
+</div>
+<section class="stock-section" id="inventory"><div class="wrap">
+<div class="section-head"><div><h2>Available in Your Area</h2><p id="locationLabel">Select a city and area to browse local stock.</p></div></div>
+<div class="nearby-tools"><button type="button" class="btn blue" onclick="useMyLocation()">📍 Use My Live Location</button><span class="nearby-status" id="nearbyStatus">We’ll ask permission to find nearby shops. You can change City and Area anytime.</span><button type="button" class="btn light" id="clearLocationBtn" onclick="clearMyLocation()" style="display:none">Clear location</button></div><div id="shopCards" aria-label="Shops in selected area"></div>
+<div class="toolbar"><input class="search" id="search" placeholder="Search shirts, jeans, kurtis..." oninput="renderProducts()"><select id="shopFilter" class="search" style="max-width:260px;flex:0 1 260px" onchange="renderProducts()"><option value="All">All shops in this area</option></select><div class="chips" id="filters"><button class="chip active" onclick="setCategory('All')">All</button><button class="chip" onclick="setCategory('Men')">Men</button><button class="chip" onclick="setCategory('Women')">Women</button><button class="chip" onclick="setCategory('Kids')">Kids</button></div></div>
+<div class="products" id="products"></div>
+</div></section>
 <section class="trust-section" aria-label="Why shop with CityStock">
   <div class="trust-head"><div><h2>Shop with Confidence</h2><p>Everything you need to plan your local store visit.</p></div></div>
   <div class="trust-grid">
@@ -218,13 +226,6 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <a class="cat" href="#inventory" onclick="setCategory('Men')"><div><h3>Men's<br>Wear</h3><button>Explore →</button></div><img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&auto=format&fit=crop"></a>
 <a class="cat" href="#inventory" onclick="setCategory('Kids')"><div><h3>Kids<br>Wear</h3><button>Explore →</button></div><img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&auto=format&fit=crop"></a>
 <a class="cat" href="#inventory" onclick="setCategory('Women')"><div><h3>Women's<br>Wear</h3><button>Explore →</button></div><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&auto=format&fit=crop"></a>
-</div></section>
-</div>
-<section class="stock-section" id="inventory"><div class="wrap">
-<div class="section-head"><div><h2>Available in Your Area</h2><p id="locationLabel">Select a city and area to browse local stock.</p></div></div>
-<div class="nearby-tools"><button type="button" class="btn blue" onclick="useMyLocation()">📍 Use My Live Location</button><span class="nearby-status" id="nearbyStatus">We’ll ask permission to find nearby shops. You can change City and Area anytime.</span><button type="button" class="btn light" id="clearLocationBtn" onclick="clearMyLocation()" style="display:none">Clear location</button></div><div id="shopCards" aria-label="Shops in selected area"></div>
-<div class="toolbar"><input class="search" id="search" placeholder="Search shirts, jeans, kurtis..." oninput="renderProducts()"><select id="shopFilter" class="search" style="max-width:260px;flex:0 1 260px" onchange="renderProducts()"><option value="All">All shops in this area</option></select><div class="chips" id="filters"><button class="chip active" onclick="setCategory('All')">All</button><button class="chip" onclick="setCategory('Men')">Men</button><button class="chip" onclick="setCategory('Women')">Women</button><button class="chip" onclick="setCategory('Kids')">Kids</button></div></div>
-<div class="products" id="products"></div>
 </div></section>
 <div class="wrap"><section class="admin" id="admin">
 <div class="section-head"><div><h2>Admin Stock Manager</h2><p>Add products and update availability across your selected city and area.</p></div><button class="btn light" onclick="logoutAdmin()">Logout</button></div>
