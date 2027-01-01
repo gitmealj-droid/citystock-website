@@ -116,8 +116,7 @@ async function init(){
     fillSelect("shopCity",cities);fillAreas("shopCity","shopArea");
     await loadCustomerShops();
     await loadProducts();
-    // Ask for customer location before city/area selection; if allowed, open the nearest shop area.
-    useMyLocation();
+    // Location permission is requested when the customer explicitly opens View Inventory.
     db.auth.onAuthStateChange(async(_event,session)=>{if(session)await verifyAdmin();});
   }catch(e){console.error(e);$("products").innerHTML=`<div class="empty">Database connection failed: ${escapeHtml(e.message)}. Please check Supabase API access and public SELECT policies.</div>`;}
 }
@@ -174,7 +173,7 @@ async function useMyLocation(){
 }
 function clearMyLocation(){userCoords=null;$("clearLocationBtn").style.display="none";$("nearbyStatus").textContent="Location cleared. Enable location to see shop distances.";renderProducts();}
 function setCategory(c){category=c;document.querySelectorAll("#filters .chip").forEach(b=>b.classList.toggle("active",b.textContent===c));renderProducts()}
-function goInventory(){renderProducts();location.hash="inventory"}
+function goInventory(){if(!userCoords)useMyLocation();renderProducts();location.hash="inventory"}
 async function loadProducts(){
  const {data,error}=await db.from("products").select("id,shop_id,name,category,description,image_url,price,discount_percent,shops!inner(name,area_id,is_active,areas(name,city_id,cities(name))),product_sizes(size,stock_quantity)").eq("is_active",true).eq("shops.is_active",true).order("created_at",{ascending:false});
  if(error)throw error;products=(data||[]).map(p=>({...p,shop:p.shops?.name||"Local Shop",area:p.shops?.areas?.name||"",city:p.shops?.areas?.cities?.name||"",sizes:p.product_sizes||[]}));renderProducts();
