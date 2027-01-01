@@ -172,6 +172,11 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 .trust-card span{display:block;color:var(--muted);font-size:11px;line-height:1.4}
 @media(max-width:700px){.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.trust-card{padding:12px 10px;gap:8px}.trust-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}.trust-card strong{font-size:12px}.trust-card span{font-size:10px}.trust-section{margin-bottom:35px}.trust-head h2{font-size:22px}}
 
+
+/* Customer reviews: compact premium cards and mobile-safe form */
+.reviews-section{max-width:1180px;margin:52px auto;padding:0 20px}.reviews-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.reviews-head h2{margin:0;color:var(--navy);font-size:clamp(24px,3vw,34px)}.reviews-head p{margin:7px 0 0;color:#64748b}.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.review-card{background:#fff;border:1px solid #e4eaf2;border-radius:17px;padding:17px;box-shadow:0 8px 24px rgba(16,31,73,.045)}.review-stars{color:#e69a16;letter-spacing:2px;font-size:18px}.review-card p{color:#334155;line-height:1.55;margin:10px 0}.review-author{font-weight:800;color:var(--navy);font-size:13px}.review-date{color:#94a3b8;font-size:11px}.review-form{margin-top:22px;background:#f7f9fd;border:1px solid #e4eaf2;border-radius:18px;padding:18px}.review-form h3{margin:0 0 12px;color:var(--navy)}.review-form input,.review-form textarea,.review-form select{width:100%;padding:12px;border:1px solid #d8e0eb;border-radius:11px;background:#fff;font:inherit;margin:5px 0 12px}.review-form textarea{min-height:92px;resize:vertical}.review-form label{font-size:13px;font-weight:750;color:#52617b}.review-admin{margin-top:22px;padding:16px;border:1px solid #dbe4ef;border-radius:14px;background:#f8fbff}.review-admin-row{padding:12px 0;border-bottom:1px solid #e7edf5}.review-admin-row:last-child{border-bottom:0}.review-admin-row p{margin:6px 0}.review-admin-actions{display:flex;gap:8px;flex-wrap:wrap}.review-admin-actions button{border:0;border-radius:9px;padding:9px 12px;font-weight:750}.review-empty{color:#64748b;background:#fff;border:1px dashed #cbd5e1;padding:18px;border-radius:14px}
+@media(max-width:650px){.reviews-section{padding:0 14px;margin:38px auto}.reviews-head{display:block}.review-grid{grid-template-columns:1fr}.review-form{padding:14px}.review-admin-actions{display:grid;grid-template-columns:1fr}.review-admin-actions button{min-height:42px}}
+
 </style>
 </head>
 <body>
@@ -227,6 +232,19 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <a class="cat" href="#inventory" onclick="setCategory('Kids')"><div><h3>Kids<br>Wear</h3><button>Explore →</button></div><img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&auto=format&fit=crop"></a>
 <a class="cat" href="#inventory" onclick="setCategory('Women')"><div><h3>Women's<br>Wear</h3><button>Explore →</button></div><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&auto=format&fit=crop"></a>
 </div></section>
+<section class="reviews-section" id="customerReviews">
+  <div class="reviews-head"><div><h2>Customer Reviews</h2><p>Share your experience with CityStock.</p></div></div>
+  <div id="approvedReviews" class="review-grid"><div class="review-empty">Loading customer reviews…</div></div>
+  <form class="review-form" id="reviewForm" onsubmit="submitCustomerReview(event)">
+    <h3>Rate Your Experience</h3>
+    <label for="reviewName">Your Name</label><input id="reviewName" maxlength="60" required placeholder="Enter your name" autocomplete="name">
+    <label for="reviewRating">Star Rating</label><select id="reviewRating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★ — Very good</option><option value="3">★★★ — Good</option><option value="2">★★ — Fair</option><option value="1">★ — Poor</option></select>
+    <label for="reviewMessage">Your Review</label><textarea id="reviewMessage" maxlength="700" minlength="8" required placeholder="Tell us about your experience…"></textarea>
+    <button class="btn" type="submit" id="reviewSubmit">Submit Review</button>
+    <p class="note">Your review will appear after Admin approval. Please submit an honest review.</p>
+    <p id="reviewFormStatus" class="note" role="status"></p>
+  </form>
+</section>
 <div class="wrap"><section class="admin" id="admin">
 <div class="section-head"><div><h2>Admin Stock Manager</h2><p>Add products and update availability across your selected city and area.</p></div><button class="btn light" onclick="logoutAdmin()">Logout</button></div>
 <div class="admin-grid">
@@ -252,6 +270,7 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <div class="admin-actions"><button class="btn" onclick="createShopAdmin()">＋ Create Shop Admin</button></div>
 <div class="note">Use an email address the shop admin can access. Do not use the Super Admin email or share the password.</div>
 </div>
+<div class="review-admin" id="reviewModeration" style="display:none"><h3>Customer Review Approval</h3><p class="note">Approve genuine customer reviews before they appear publicly.</p><div id="pendingReviews"><div class="review-empty">No pending reviews.</div></div></div>
 <h3>Manage Products</h3><input id="photoPicker" type="file" accept="image/*" style="display:none" onchange="uploadProductPhoto(this.files[0])">
 <div id="adminList"></div></div>
 </section></div>
@@ -281,6 +300,7 @@ async function init(){
     fillSelect("shopCity",cities);fillAreas("shopCity","shopArea");
     await loadCustomerShops();
     await loadProducts();
+    await loadApprovedReviews();
     // Location permission is requested when the customer explicitly opens View Inventory.
     db.auth.onAuthStateChange(async(_event,session)=>{if(session)await verifyAdmin();});
   }catch(e){console.error(e);$("products").innerHTML=`<div class="empty">Database connection failed: ${escapeHtml(e.message)}. Please check Supabase API access and public SELECT policies.</div>`;}
@@ -375,7 +395,7 @@ function renderProducts(){
 function openAdmin(){$("login").classList.add("show")}
 function closeLogin(){$("login").classList.remove("show")}
 async function loginAdmin(){const email=$("adminEmail").value.trim(),password=$("adminPassword").value;if(!email||!password){alert("Enter email and password.");return}const {error}=await db.auth.signInWithPassword({email,password});if(error){alert("Login failed: "+error.message);return}await verifyAdmin();}
-async function verifyAdmin(){const {data:{user}}=await db.auth.getUser();if(!user)return;const {data,error}=await db.from("admin_users").select("user_id,role,shop_id").eq("user_id",user.id).maybeSingle();if(error||!data){await db.auth.signOut();alert("This account is not registered as a CityStock admin.");return}if(data.role==="admin"&&!data.shop_id){await db.auth.signOut();alert("This Shop Admin has no shop assigned. Please contact Super Admin.");return}adminProfile=data;admin=true;closeLogin();$("admin").classList.add("show");$("shopAdminCreator").style.display=data.role==="super_admin"?"block":"none";if(data.role==="admin"){const box=document.querySelector("#admin .admin-list");if(box){const h=box.querySelector("h3"),g=box.querySelector(".admin-grid"),a=box.querySelector(".admin-actions");if(h)h.style.display="none";if(g)g.style.display="none";if(a)a.style.display="none";}}await loadShops();await loadProducts();await renderAdminList();$("admin").scrollIntoView({behavior:"smooth"});}
+async function verifyAdmin(){const {data:{user}}=await db.auth.getUser();if(!user)return;const {data,error}=await db.from("admin_users").select("user_id,role,shop_id").eq("user_id",user.id).maybeSingle();if(error||!data){await db.auth.signOut();alert("This account is not registered as a CityStock admin.");return}if(data.role==="admin"&&!data.shop_id){await db.auth.signOut();alert("This Shop Admin has no shop assigned. Please contact Super Admin.");return}adminProfile=data;admin=true;closeLogin();$("admin").classList.add("show");$("shopAdminCreator").style.display=data.role==="super_admin"?"block":"none";if(data.role==="admin"){const box=document.querySelector("#admin .admin-list");if(box){const h=box.querySelector("h3"),g=box.querySelector(".admin-grid"),a=box.querySelector(".admin-actions");if(h)h.style.display="none";if(g)g.style.display="none";if(a)a.style.display="none";}}await loadShops();await loadProducts();await renderAdminList();if(data.role==="super_admin"){await loadPendingReviews();$("reviewModeration").style.display="block";}$("admin").scrollIntoView({behavior:"smooth"});}
 async function logoutAdmin(){admin=false;adminProfile=null;await db.auth.signOut();$("admin").classList.remove("show")}
 async function loadShops(){let q=db.from("shops").select("id,name,phone,address,latitude,longitude,area_id,areas(name,city_id,cities(name))").eq("is_active",true).order("name");if(adminProfile?.role==="admin")q=q.eq("id",adminProfile.shop_id);const {data,error}=await q;if(error){alert(error.message);return}shops=data||[];$("shopSelect").innerHTML=shops.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} — ${escapeHtml(s.areas?.name||'')}</option>`).join("");$("adminShopSelect").innerHTML=shops.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} — ${escapeHtml(s.areas?.name||'')}</option>`).join("");$("shopList").innerHTML=shops.map(s=>`<div class="admin-row shop-location-row" data-shop-id="${s.id}" style="display:block;margin:12px 0;padding:14px;border:1px solid #dbe4ef;border-radius:12px"><div><b>${escapeHtml(s.name)}</b><br><small>${escapeHtml(s.phone||'')} · ${escapeHtml(s.address||'')} · ${escapeHtml(s.areas?.name||'')}</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label style="font-size:12px">Latitude<input id="shopLat_${s.id}" name="citystock_latitude_${s.id}" data-shop-id="${s.id}" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" data-coordinate="latitude" value="${shopLocationDrafts[s.id]?.latitude ?? s.latitude ?? ''}" oninput="rememberShopCoordinate(this)" placeholder="e.g. 16.7050" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label><label style="font-size:12px">Longitude<input id="shopLng_${s.id}" name="citystock_longitude_${s.id}" data-shop-id="${s.id}" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" data-coordinate="longitude" value="${shopLocationDrafts[s.id]?.longitude ?? s.longitude ?? ''}" oninput="rememberShopCoordinate(this)" placeholder="e.g. 74.2433" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn light" onclick="captureShopLocation(this)">📍 Use this device location</button><button type="button" class="btn" onclick="saveShopLocation(this)">Save shop location</button><button type="button" class="btn light" onclick="openExistingShopMap('${s.id}')">Open Google Maps</button></div><small style="display:block;margin-top:7px;color:#64748b">${s.latitude!=null&&s.longitude!=null?'Location saved':'Location not set — required for customer distance and directions'}</small></div>`).join("")||"No shops yet.";}
 function rememberShopCoordinate(input){
@@ -530,6 +550,35 @@ async function uploadProductPhoto(file){
 }
 async function toggleProduct(id,active){const {error}=await db.from("products").update({is_active:active}).eq("id",id);if(error){alert(error.message);return}await loadProducts();await renderAdminList();}
 function exportData(){const blob=new Blob([JSON.stringify(products,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="citystock-products.json";a.click();URL.revokeObjectURL(a.href)}
+async function loadApprovedReviews(){
+ const box=$("approvedReviews");if(!box)return;
+ const {data,error}=await db.from("customer_reviews").select("id,customer_name,rating,review_text,created_at").eq("is_approved",true).order("created_at",{ascending:false}).limit(12);
+ if(error){console.error("Reviews load:",error);box.innerHTML='<div class="review-empty">Customer reviews are temporarily unavailable.</div>';return;}
+ if(!data||!data.length){box.innerHTML='<div class="review-empty">Be the first to share an honest CityStock experience.</div>';return;}
+ box.innerHTML=data.map(r=>`<article class="review-card"><div class="review-stars" aria-label="${Number(r.rating)} out of 5 stars">${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}</div><p>${escapeHtml(r.review_text)}</p><div class="review-author">${escapeHtml(r.customer_name)}</div><div class="review-date">${new Date(r.created_at).toLocaleDateString()}</div></article>`).join("");
+}
+async function submitCustomerReview(event){
+ event.preventDefault();const name=$("reviewName").value.trim(),rating=Number($("reviewRating").value),message=$("reviewMessage").value.trim(),button=$("reviewSubmit"),status=$("reviewFormStatus");
+ if(name.length<2||message.length<8||message.length>700||rating<1||rating>5){status.textContent="Please enter a valid name, rating and review.";return;}
+ button.disabled=true;button.textContent="Submitting…";status.textContent="";
+ const {error}=await db.from("customer_reviews").insert({customer_name:name,rating,review_text:message,is_approved:false});
+ button.disabled=false;button.textContent="Submit Review";
+ if(error){console.error(error);status.textContent="Review could not be submitted. Please try again later.";return;}
+ $("reviewForm").reset();status.textContent="Thank you! Your review was submitted and will appear after Admin approval.";
+}
+async function loadPendingReviews(){
+ const box=$("pendingReviews");if(!box)return;
+ const {data,error}=await db.from("customer_reviews").select("id,customer_name,rating,review_text,created_at").eq("is_approved",false).order("created_at",{ascending:false});
+ if(error){box.innerHTML='<div class="review-empty">Could not load pending reviews. Check the review table permissions.</div>';console.error(error);return;}
+ if(!data||!data.length){box.innerHTML='<div class="review-empty">No pending reviews.</div>';return;}
+ box.innerHTML=data.map(r=>`<div class="review-admin-row"><b>${escapeHtml(r.customer_name)}</b> · <span class="review-stars">${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}</span><p>${escapeHtml(r.review_text)}</p><small>${new Date(r.created_at).toLocaleString()}</small><div class="review-admin-actions" style="margin-top:9px"><button type="button" style="background:#e8f7ee;color:#167344" onclick="moderateCustomerReview('${r.id}',true)">Approve</button><button type="button" style="background:#fff0e9;color:#b54708" onclick="moderateCustomerReview('${r.id}',false)">Reject & Delete</button></div></div>`).join("");
+}
+async function moderateCustomerReview(id,approve){
+ if(adminProfile?.role!=="super_admin"){alert("Only Super Admin can moderate customer reviews.");return;}
+ const query=approve?db.from("customer_reviews").update({is_approved:true}).eq("id",id):db.from("customer_reviews").delete().eq("id",id);
+ const {error}=await query;if(error){alert("Review update failed: "+error.message);return;}
+ await loadPendingReviews();await loadApprovedReviews();
+}
 setupSizeInputs();init();
 </script>
 </body></html>
