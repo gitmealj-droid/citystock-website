@@ -195,7 +195,7 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <body>
 <header><div class="wrap nav">
 <a class="brand" href="#"><span class="brandmark">S</span><span><strong>CityStock</strong><small>Local Shops. Real Stock. Real Fashion.</small></span></a>
-<nav class="navlinks"><a href="#categories">Categories</a><a href="#inventory">Explore Stock</a><button class="btn blue" onclick="openAdmin()">Admin Login</button></nav>
+<nav class="navlinks"><a href="#categories">Categories</a><a href="#inventory">Explore Stock</a></nav>
 </div></header>
 <main>
 <div class="wrap">
@@ -610,5 +610,7 @@ async function moderateCustomerReview(id,approve){
  await loadPendingReviews();await loadApprovedReviews();
 }
 setupSizeInputs();init();
+// V11: Admin login is hidden from customer navigation. Admins can open the login modal using ?admin=login.
+if(new URLSearchParams(window.location.search).get("admin")==="login"){openAdmin();}
 </script>
 </body></html>
