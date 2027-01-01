@@ -156,6 +156,22 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 }
 @media(max-width:390px){.navlinks{gap:7px}.navlinks a{font-size:10px}.navlinks .btn{padding:9px 10px}.hero-copy{padding-left:15px;padding-right:15px}.cat{height:132px}.cat h3{font-size:15px}.product-img{height:140px}}
 
+
+/* CityStock customer trust strip: informational only, no data or behavior changes */
+.trust-section{margin:0 auto 48px;padding:0 2px}
+.trust-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.trust-head h2{margin:0;color:var(--navy);font-size:25px;letter-spacing:-.7px}
+.trust-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.trust-card{display:flex;align-items:flex-start;gap:11px;padding:16px 14px;border:1px solid #e7edf5;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 8px 22px rgba(16,35,79,.045);min-width:0}
+.trust-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#edf5ff;color:var(--blue);font-size:19px}
+.trust-card:nth-child(2) .trust-icon{background:#fff1e6;color:#e65c00}
+.trust-card:nth-child(3) .trust-icon{background:#eaf8ef;color:#159947}
+.trust-card:nth-child(4) .trust-icon{background:#f4edff;color:#7c3aed}
+.trust-card strong{display:block;color:var(--navy);font-size:13px;line-height:1.25;margin:1px 0 4px}
+.trust-card span{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+@media(max-width:700px){.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.trust-card{padding:12px 10px;gap:8px}.trust-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}.trust-card strong{font-size:12px}.trust-card span{font-size:10px}.trust-section{margin-bottom:35px}.trust-head h2{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -185,6 +201,16 @@ header{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 
 <div class="feature"><div class="ficon">▣</div><b>Sizes & Stock</b><small>Check before you visit</small></div>
 <div class="feature"><div class="ficon">⌂</div><b>Local Shops</b><small>Support nearby stores</small></div>
 <div class="feature"><div class="ficon">✓</div><b>Wide Selection</b><small>Men's, Women's & Kids</small></div>
+</section>
+
+<section class="trust-section" aria-label="Why shop with CityStock">
+  <div class="trust-head"><div><h2>Shop with Confidence</h2><p>Everything you need to plan your local store visit.</p></div></div>
+  <div class="trust-grid">
+    <div class="trust-card"><div class="trust-icon">⌂</div><div><strong>Local Shop Listings</strong><span>Explore clothing shops in your selected area.</span></div></div>
+    <div class="trust-card"><div class="trust-icon">✓</div><div><strong>Stock &amp; Sizes</strong><span>Check listed sizes and stock before visiting.</span></div></div>
+    <div class="trust-card"><div class="trust-icon">％</div><div><strong>Clear Pricing</strong><span>See product prices and displayed discounts.</span></div></div>
+    <div class="trust-card"><div class="trust-icon">⇄</div><div><strong>Choose Your Shop</strong><span>Browse all area shops or filter by shop.</span></div></div>
+  </div>
 </section>
 <section class="section" id="categories">
 <div class="section-head"><div><h2>Shop by Category</h2><p>Explore clothing collections from local garment shops in your city.</p></div></div>
